@@ -16,6 +16,10 @@ class UserResource extends ApiResource
             'code_agent' => $this->code_agent,
             'photo' => $this->photo,
             'localisation_point' => $this->localisation_point,
+            'abonnement_expire_le' => $this->abonnement_expire_le?->toDateString(),
+            'abonnement_actif' => (bool) $this->abonnement_actif,
+            'est_suspendu' => (bool) $this->est_suspendu,
+            'is_admin' => (bool) $this->is_admin,
         ];
     }
 }

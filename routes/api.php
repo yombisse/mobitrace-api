@@ -16,7 +16,7 @@ Route::get('/health', function () {
     ], 'API opérationnelle.');
 });
 
-Route::middleware(['auth:sanctum', 'throttle:api'])->group(function (): void {
+Route::middleware(['auth:sanctum', 'throttle:api', 'subscription.not_suspended'])->group(function (): void {
     Route::get('/health/authenticated', function () {
         return ApiResponse::success([
             'status' => 'ok',
@@ -30,6 +30,9 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function (): void {
     Route::get('/caisse/sessions/historique', [App\Http\Controllers\CaisseSessionController::class, 'historique']);
     Route::get('/caisse/sessions/{session}/bilan', [App\Http\Controllers\CaisseSessionController::class, 'bilan']);
     Route::get('/caisse/sessions/{session}/export-pdf', [App\Http\Controllers\CaisseSessionController::class, 'exportPdf']);
+});
+
+Route::middleware(['auth:sanctum', 'throttle:api', 'subscription.not_suspended', 'subscription.valid'])->group(function (): void {
     Route::post('/caisse/sessions/ouvrir', [App\Http\Controllers\CaisseSessionController::class, 'ouvrir']);
     Route::post('/caisse/sessions/{session}/cloturer', [App\Http\Controllers\CaisseSessionController::class, 'cloturer']);
     Route::post('/caisse/ajustements', [App\Http\Controllers\CaisseAjustementController::class, 'store']);

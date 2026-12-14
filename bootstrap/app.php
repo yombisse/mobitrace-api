@@ -1,6 +1,9 @@
 <?php
 
 use App\Exceptions\ApiException;
+use App\Http\Middleware\EnsureUserHasValidSubscription;
+use App\Http\Middleware\EnsureUserIsAdmin;
+use App\Http\Middleware\EnsureUserIsNotSuspended;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -25,7 +28,15 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->redirectGuestsTo(fn (Request $request): ?string => null);
+        $middleware->redirectGuestsTo(fn (Request $request): ?string => $request->is('admin') || $request->is('admin/*')
+            ? route('admin.login')
+            : null);
+        $middleware->alias([
+            'admin' => EnsureUserIsAdmin::class,
+            'subscription.not_suspended' => EnsureUserIsNotSuspended::class,
+            'subscription.valid' => EnsureUserHasValidSubscription::class,
+        ]);
+        $middleware->trustProxies(at: '*');
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

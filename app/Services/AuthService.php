@@ -35,6 +35,10 @@ class AuthService
             throw new ApiException('Identifiants invalides.', 401);
         }
 
+        if (config('subscription.enforcement', false) && $user->est_suspendu) {
+            throw new ApiException('Compte suspendu.', 403);
+        }
+
         return $this->issueToken($user);
     }
 

@@ -54,5 +54,17 @@ class AppServiceProvider extends ServiceProvider
                     'message' => 'Trop de tentatives. Réessayez plus tard.',
                 ], 429, $headers));
         });
+
+        RateLimiter::for('admin-web-login', function (Request $request): Limit {
+            return Limit::perMinute(5)
+                ->by(hash(
+                    'sha256',
+                    mb_strtolower((string) $request->input('telephone', '')).'|'.$request->ip(),
+                ))
+                ->response(fn (Request $request) => redirect()
+                    ->route('admin.login')
+                    ->withErrors(['telephone' => 'Trop de tentatives. Réessayez dans une minute.'])
+                    ->withInput($request->only('telephone')));
+        });
     }
 }
